@@ -58,3 +58,16 @@ The configured project path /Users/valla/Documents/ChatGPT/AI Full Stack did not
 
 The Azure planning reference was not found in the accessible project locations inspected. This handoff is self-contained rather than claiming to copy an unseen Azure template.
 
+
+## 2026-10-29 — Neon for development as well as hosting
+
+The owner chose Neon for development to reduce setup work and focus on finishing the product. Docker Compose is no longer a required M1 deliverable. Development, preview and production remain isolated targets; automated tests that modify/reset data require their own explicit database or branch. No paid plan or trial is permitted. Free quotas and internet connectivity apply during development too. Schema, ORM, authentication and application features are unchanged. Large evaluation/load fixtures must be bounded to the selected free target; if quotas prevent planned evidence, retain the pending check and discuss a free alternative rather than inventing results.
+
+
+## 2026-11-15 — Owner-approved MVP revision
+
+The owner explicitly requested a simpler first release, prioritising the working product over the original expanded checklist. This supersedes the mandatory full M0–M8 completion rule, mandatory Jenkins in D10, and anonymous visitor workspaces in D08/D13 for the MVP. Core stack, existing auth, zero spend, real local/hosted AI, RAG and native tool calling remain.
+
+The revised docs/00-SCOPE.md feature matrix and docs/07-IMPLEMENTATION.md are authoritative. MVP uses 20 seeded tickets, 10 articles maintained in fixtures/indexed by CLI, a 20-case held-out evaluation plus 5 tool cases, and privately shared hosted agent credentials. No anonymous provisioning, article editing/index UI, activity feed, insights/feedback dashboard, large benchmark campaign or Jenkins gate. Those remain later options. Existing authentication and its schema are retained; do not rewrite working security code for simplicity.
+
+Next build the login/logout screen and then tickets. Add feature-specific permissions/tests as those features arrive; finish persistent throttling and request/provider limits before public exposure. The expanded GraphQL contract will be narrowed during guided code work, not silently treated as implemented. The owner continues to paste application code. This turn changes documentation only; no credentials, DB data, dependencies or deployments are changed.

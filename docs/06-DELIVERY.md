@@ -1,12 +1,14 @@
 # Zero-spend deployment and Jenkins
 
+> **MVP scope revision — 15 November 2026.** [The current scope](00-SCOPE.md) and [milestones](07-IMPLEMENTATION.md) take precedence over this original expanded design. MVP deployment is manual through Vercel CLI after focused checks. Hosted access uses privately shared seeded agent credentials and shared fictional state, not anonymous Enter demo; demo provisioning variables are not required yet. Preserve free-plan verification, separate runtime/test targets, secret handling, secure sessions, request/AI limits, preview smoke checks and reviewed migrations. Jenkins-specific credentials/stages and multi-run pipeline evidence below are deferred. Recheck historical provider facts before deploying.
+
 ## Selected topology
 
 Vercel Hobby: compiled React SPA and Node.js GraphQL/health functions.
 Neon Free: runtime PostgreSQL/pgvector; separate free projects for preview and production.
 Cloudflare Workers AI Free: REST inference and embeddings called from Node. No separately deployed Worker, paid AI Gateway, Vectorize subscription or hosted GPU server is required.
 GitHub personal repository: source and future Jenkins polling.
-Jenkins: local macOS installation, one local build agent/executor. Ollama: native macOS. Local database: Docker Compose.
+Jenkins: local macOS installation, one local build agent/executor. Ollama: native macOS. Development database: a dedicated Neon Free project. Docker Compose is optional.
 
 Do not buy a domain: use the provider's included domain. Do not enable Pro trials, paid models, paid overages or paid add-ons. Owner stores secrets in provider/Jenkins credential stores, not chat or git.
 
@@ -61,7 +63,7 @@ Use a committed declarative Jenkinsfile, small plugin set (Pipeline, Git, Creden
 Stages:
 1. Checkout exact revision; npm ci.
 2. Lint + typecheck + GraphQL codegen consistency.
-3. Start disposable local test DB; run migrations and unit/integration tests.
+3. Connect to an explicitly isolated disposable test database/branch on Neon Free; run migrations and unit/integration tests. Never reset development, preview or production data. Stay within free allowances; fail clearly if an isolated test target is unavailable.
 4. Build and run deterministic Playwright tests with mock inference against the local production build.
 5. Archive JUnit/browser reports; all earlier failures block deployment.
 6. On trusted owner branches only, use Vercel CLI to create a preview; run safe preview smoke tests. Do not grant deployment/DB secrets to untrusted PR code.

@@ -1,5 +1,7 @@
 # Evaluation and resume evidence
 
+> **MVP scope revision — 15 November 2026.** [The current scope](00-SCOPE.md) and [milestones](07-IMPLEMENTATION.md) take precedence over this original expanded design. The required MVP study is defined in docs/07-IMPLEMENTATION.md: 10 development questions, 20 separate held-out cases, 5 tool cases, one initial local run and explicit human review. Keep the honest metric definitions and artifact principles below. The 30-article/100-case study, three repetitions, baselines, load tests, mandatory optimisation, eight-flow suite and repeated Lighthouse runs below are deferred reference designs. Tests that reset data use an explicit isolated free target, not an assumed local Docker DB. No improvement or throughput claim without measuring it.
+
 No results exist at planning time. All counts below are required test design or proposed targets, not achieved metrics.
 
 ## Datasets

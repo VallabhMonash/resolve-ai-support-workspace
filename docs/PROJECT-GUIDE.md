@@ -14,7 +14,7 @@ The finished application will let a support agent:
 3. Find the relevant CSV help article and ask AI to draft a reply with sources.
 4. Read those sources, edit the reply and save it in the application.
 5. Separately ask AI to find similar past tickets through our controlled search tool.
-6. Resolve the ticket and see its history.
+6. Resolve the ticket; a dedicated activity history is a later addition.
 
 A saved reply stays inside Resolve; this version does not send emails. AI suggestions stay under the support agent's control.
 
@@ -36,7 +36,7 @@ A saved reply stays inside Resolve; this version does not send emails. AI sugges
 | Cloudflare Workers AI | Runs hosted AI models so the online demo works without the Mac. |
 | Neon | Hosts our PostgreSQL database on its free plan. |
 | Vercel | Hosts the frontend and Node backend function on its free Hobby plan. |
-| Jenkins | Later checks our code and deploys it automatically from the Mac. |
+| Jenkins | An optional later addition to check code and deploy from the Mac. |
 
 Everything must fit free resource limits. Quotas and sleeping services can temporarily interrupt the hosted demo.
 
@@ -86,107 +86,37 @@ Ticket → embedding model converts the search query into numbers
 
 Classifying a ticket can go directly to the LLM. It does not always need retrieval or embeddings.
 
-## The recipe: what each phase adds
+## The recipe: build the cake first
 
-Only M0 is complete as of the last recorded milestone. M1–M8 below describe planned work.
+The owner simplified the plan on 15 November 2026. The working support desk and real AI are the cake. Extra dashboards, anonymous visitor accounts and deployment automation can come later. [STATUS.md](../STATUS.md) says what is actually finished; [the MVP scope](00-SCOPE.md) is the agreed boundary.
 
-### M0 — Check the ingredients before cooking (complete)
+| Phase | What we build | What you can see or explain |
+|---|---|---|
+| M0 — ingredients (complete) | Test local models, tokenizer, database and free hosting | The tools can do their jobs; these were experiments, not a finished app. |
+| M1 — sign in (in progress) | Add a login/logout screen to the backend already built | Sign in, refresh and stay signed in, then sign out. |
+| M2 — support desk | Inbox, create/update tickets, notes and replies | Manage a fictional customer's problem from start to finish. |
+| M3 — help library | 10 articles, a reader, chunking, stored embeddings and search | Find the help passage that matches a ticket. Articles are maintained in files and indexed with a command. |
+| M4 — AI assistant | Classification, cited RAG replies and one actual tool call | Review an AI draft and its evidence before saving it. |
+| M5 — measure | 20 held-out examples and 5 tool cases | Explain how often it worked, what failed and how long the measured requests took. |
+| M6 — online MVP | Free live deployment and a short demo/evidence guide | Demonstrate the app with the Mac off using privately shared login details. |
 
-**Goal:** prove that the laptop, libraries and free services can do the required jobs.
+We finish one useful piece at a time. Checks accompany the feature; we do not build the full testing/automation system before getting a usable screen.
 
-**Steps:** pin Node and package versions → run local models → test structured output, native tool requests and embeddings → test offline tokenizer loading → deploy a small GraphQL function → test Neon vector storage and hosted Cloudflare AI → record results.
+**Later:** anonymous one-click demo workspaces, a browser article editor, ticket activity history, feedback/insights dashboards, a large benchmark study and Jenkins. These are no longer required to finish the MVP. Hosted reviewers initially share synthetic demo data rather than each receiving a private temporary workspace.
 
-**Ready when:** the real components pass the capability checks. We reached this point; the public page is still a small compatibility page.
+### Why keep the login code?
 
-**What we learned:** correct-looking JSON can contain a wrong category; model loading can make a first request slow; an output limit can cut off a tool request; downloaded model weights and tokenizer files have different jobs.
+It already works in backend checks. A **password hash** protects the stored password. A **session cookie** is the browser's temporary pass. **Logout** cancels that pass. The extra request check helps stop another website from making changes through your signed-in browser. We reuse this plumbing; you do not need to relearn or rebuild it before each feature.
 
-**Interview explanation:** “I validated the local and free hosted architecture before building the product, including real tool calls and vector storage. I recorded observed timings and limitations.”
+A **migration** records a table change. A **seed** adds repeatable sample data. A **workspace** groups one team's information. We keep the server's workspace checks even with one demo team, so the app does not rely on a visitor telling it what they are allowed to access.
 
-### M1 — Build the kitchen and control access (next)
+### Our next step
 
-**Goal:** make a working application foundation where users can sign in safely.
+Build the login form and logout button using the existing backend. Then build the ticket inbox. You paste complete files in practical batches, and each batch gets a short explanation and a check you can run.
 
-**Steps:** create the React and Node/GraphQL structure → define database tables → add migrations and sample data → implement login/logout and roles → give visitors isolated temporary demo workspaces → test access boundaries.
+### What measurements will mean
 
-A **migration** is a recorded database structure change. A **seed** inserts repeatable sample data. A **session** lets the server recognise a signed-in user. A **workspace** groups one team's data.
-
-**Ready when:** a clean setup builds, sample data can be loaded again without duplicates, and a user cannot read or change another workspace's data. Production settings must reject test-only modes.
-
-**Concept to explain:** browser asks → GraphQL receives → backend checks identity and permission → database query runs → response goes back. The server decides which workspace the user belongs to.
-
-### M2 — Make the support desk usable
-
-**Goal:** let people manage tickets through real React screens.
-
-**Steps:** build inbox and ticket pages → add search and filters → create and assign tickets → add comments and saved replies → record changes → handle two people editing the same ticket.
-
-**Ready when:** ticket workflows work on desktop and mobile, browser tests cover failures as well as success, and users still cannot cross workspace boundaries.
-
-**Concept to explain:** how a button or filter becomes a GraphQL request, a database operation and an updated screen. Add one filter yourself to practise this path.
-
-### M3 — Prepare the help library for search
-
-**Goal:** give the system reliable documentation to retrieve.
-
-**Steps:** let managers write/edit/archive articles → split articles into chunks → generate and store embeddings → implement similarity search and a keyword-search comparison → keep old or incomplete article indexes out of results.
-
-**Ready when:** searches use current, fully indexed articles, retrying indexing does not duplicate data, and local/hosted embedding profiles never mix.
-
-**Concept to explain:** why embedding a document makes meaning-based search possible, and why editing an article or changing embedding models requires updating its search data.
-
-### M4 — Connect AI to the support workflow
-
-**Goal:** make the AI features work inside the application.
-
-**Steps:** implement local/hosted adapters → add summary and classification → retrieve documentation and draft cited replies → add controlled similar-ticket tool calling → handle limits, failures and repeated clicks → collect feedback and AI run information.
-
-An **adapter** translates our application's common request into the format a particular provider expects.
-
-**Ready when:** real local models complete the AI actions, sources and tool arguments are checked, and ordinary ticket work remains usable when AI fails. Hosted equivalents must pass before the public-demo milestone finishes.
-
-**Concept to explain:** trace one reply from ticket to retrieval to prompt to validated answer. Trace one tool request through validation, database execution and the returned result.
-
-### M5 — Measure whether it works well
-
-**Goal:** produce honest evidence of quality, reliability and speed.
-
-**Steps:** prepare and review questions reserved for testing → compare retrieval and answer approaches → review answers manually → repeat measurements → simulate traffic → measure one database improvement → check browser behaviour and accessibility.
-
-A **held-out question** is saved for final testing instead of being used to adjust the system. A **baseline** is the simpler approach we compare against. **p95 latency** is the time within which 95% of measured requests finished.
-
-**Ready when:** results can be reproduced, failures and sample counts are visible, and local/hosted/test-only results are clearly labelled.
-
-**Concept to explain:** what each metric measures, what it is compared with and what its limits are. Resume numbers must come from these results.
-
-### M6 — Put the full demo online for free
-
-**Goal:** let someone use the complete website while the Mac and Ollama are off.
-
-**Steps:** configure Vercel, Neon and Cloudflare → load hosted sample data and matching embeddings → secure manager access → enable isolated visitor demos → check quotas/storage → publish the evaluation report → test the live workflows.
-
-**Ready when:** a fresh browser can manage tickets, generate a cited reply and make a real tool call within the free setup. Record first-request and repeat-request latency. Any unfinished hosted evaluation remains visibly pending.
-
-**Concept to explain:** what runs in the browser, on Vercel, in Neon and on Cloudflare, and how limits affect availability.
-
-### M7 — Automate checks and deployment
-
-**Goal:** deploy changes only after the required checks pass.
-
-**Steps:** run Jenkins locally → let it check GitHub for changes → install dependencies and run checks → deploy previews or production as appropriate → prove a failing test blocks release → practise returning to an earlier working deployment.
-
-**Ready when:** successful and blocked releases are recorded, rollback works and pipeline timings are measured. Jenkins cannot run while its Mac is off.
-
-**Concept to explain:** CI checks changes automatically; CD deploys changes after those checks pass. Explain a deliberately failed test using its Jenkins logs.
-
-### M8 — Package the project so someone else can assess it
-
-**Goal:** make the project easy to demonstrate, revise and discuss in interviews.
-
-**Steps:** finish outstanding reviews → refresh screenshots → write demo instructions → reproduce key measurements → document limits → write measured resume bullets → practise explaining the architecture.
-
-**Ready when:** features connect to tests and evidence, published reports contain no unexplained placeholders, and you can demonstrate and explain the work yourself.
-
-**Concept to explain:** the problem, your design choices, one failure you fixed, the measured results and what you would improve next.
+A **held-out case** is saved for testing rather than tuning prompts. If retrieval finds the expected article for 12 of 16 answerable questions, that would be 75% Hit@5; this is an illustration, not our result. We will save actual counts, timings and failures. Twenty cases give useful early evidence, not proof of production accuracy or customer impact.
 
 ## M0 revision: what happened and why it matters
 
@@ -206,13 +136,13 @@ The historical learning journal contains exact commands, versions, timings and t
 
 **What is Resolve?** “I am building a support workspace where agents manage tickets and use AI to summarise issues and draft replies grounded in help articles.”
 
-**What did you build yourself?** “The project uses existing models. Our application code controls the user workflow, prompts, retrieval, permissions, validation, citations and tool execution.” Update this answer with completed implementation only; M0 currently proves capabilities.
+**What did you build yourself?** “The project uses existing models. Our application code controls the user workflow, prompts, retrieval, permissions, validation, citations and tool execution.” Use only completed work when interviewing: authentication/backend scaffolding exists; integrated RAG and tool execution are still planned.
 
 **Why RAG?** “The model needs relevant product documentation. We retrieve passages first and supply them as evidence for its answer, then test whether that improves quality.”
 
 **What does tool calling add?** “It lets the model request a controlled operation. Our backend validates the request and runs it with the signed-in user's permissions.”
 
-**What can you claim today?** “M0 proved the selected local and free hosted components can support the planned features. The full product and its quality benchmarks still need implementation.”
+**What can you claim today?** “I built the React/Node foundation and database-backed login/logout, and separately tested local and hosted AI capabilities. Ticket workflows, integrated RAG and application quality measurements still need implementation.”
 
 ## Which document should I open?
 

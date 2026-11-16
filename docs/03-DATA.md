@@ -1,5 +1,7 @@
 # Database design
 
+> **MVP scope revision — 15 November 2026.** [The current scope](00-SCOPE.md) and [milestones](07-IMPLEMENTATION.md) take precedence over this original expanded design. Create only tables needed for an active MVP feature. Keep existing workspaces/users/sessions; add tickets/comments, article versions/chunks/index progress and AI run/citation records as needed. Quota/lease storage is required before public inference. ticket_events, ai_feedback and anonymous demo provisioning/cleanup are deferred. Preserve version-conflict checks without a mandatory event row; indexing correctness and citation provenance still apply. Do not run destructive migrations to remove unused existing columns.
+
 PostgreSQL with pgvector. UUID primary keys, timestamptz timestamps, text enums enforced by database constraints and corresponding GraphQL enums. Drizzle owns the schema and versioned SQL migrations; explicit parameterised SQL is allowed for vector search, full-text search and measured optimisations.
 
 ## Tables

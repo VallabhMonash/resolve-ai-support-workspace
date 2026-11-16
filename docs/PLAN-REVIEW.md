@@ -1,5 +1,7 @@
 # Planning review
 
+> Historical review of the original expanded plan. The owner-approved [MVP scope](00-SCOPE.md) and [milestones](07-IMPLEMENTATION.md), revised 15 November 2026, supersede its release checklist. This is not a verification report for the revised MVP or implemented application.
+
 Reviewed 10 September 2026.
 
 - Local Markdown links and fenced blocks checked.

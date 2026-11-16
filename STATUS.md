@@ -2,25 +2,29 @@
 
 ## Current state
 
-Planning and M0 compatibility validation are complete. The selected zero-spend local and hosted profiles passed real checks for Node/GraphQL/Drizzle, offline tokenization, structured generation, native tool calling, 768-dimensional embeddings, Vercel Hobby packaging, Neon Free PostgreSQL/pgvector and Cloudflare Workers AI Free. A compatibility-only Vercel deployment exists, but the Resolve application schema, authentication, product UI and benchmark suite have not been implemented.
+M0 is complete. M1 has a React/TypeScript client connected through Apollo to a local Node/Yoga API, Neon authentication tables, repeatable migrations/seeding, hashed passwords, cookie sessions and logout invalidation. The owner reported the auth check passing for both roles. The client currently displays session status; it has no login form yet. Ticket workflows and integrated AI/RAG are not implemented. The Vercel deployment is still a compatibility probe, not the application.
+
+On 15 November 2026 the owner approved [a smaller MVP](docs/00-SCOPE.md). Existing work is retained. Anonymous demos, article editing UI, activity/insights/feedback screens, large benchmarks and Jenkins are deferred. Application code remains owner-pasted; documentation can be maintained by the assistant.
 
 ## Milestone tracker
 
 | Milestone | State | Evidence |
 |---|---|---|
 | M0 — compatibility and free-resource checks | Complete | [Compatibility evidence](docs/COMPATIBILITY.md) and [learning journal](docs/LEARNING-JOURNAL.md); all frozen local, packaging, free-hosting and provider checks passed |
-| M1 — foundation and authentication | Not started | — |
-| M2 — ticket workspace and React workflows | Not started | — |
-| M3 — knowledge base and embeddings | Not started | — |
-| M4 — LLM features, RAG and tool calling | Not started | — |
-| M5 — evaluation, reliability and performance | Not started | — |
-| M6 — public free deployment | Not started | — |
-| M7 — Jenkins CI/CD | Not started | — |
-| M8 — evidence and portfolio handoff | Not started | — |
+| M1 — foundation and authentication | In progress | Local backend and DB auth implemented; owner-reported auth checks pass; login/logout UI next |
+| M2 — ticket workspace | Not started | Revised MVP scope |
+| M3 — seeded knowledge base and embeddings | Not started | Owner CLI indexing, reader UI |
+| M4 — LLM features, RAG and tool calling | Not started | M0 provider experiments only |
+| M5 — small evaluation | Not started | 20 held-out cases + 5 tool cases planned, not measured |
+| M6 — live free MVP and short handoff | Not started | Existing Vercel compatibility deployment does not satisfy this |
+| M7 — Jenkins | Deferred | Not an MVP gate |
+| M8 — expanded portfolio work | Deferred | Basic evidence/demo guide moves into M6 |
 
 ## Next action
 
-Begin M1 foundation and authentication using the frozen scope and contracts. Replace the compatibility fixture incrementally; do not treat the current public page as the completed Resolve application.
+Give the owner the React login/logout UI files to paste, using the existing GraphQL login/logout/me operations. Check successful login, invalid credentials, reload and logout through the browser. Keep the API local-only at this checkpoint. Then build tickets, adding relevant access checks with each operation. See [revised milestones](docs/07-IMPLEMENTATION.md).
+
+The owner authorised committing and pushing the M1 foundation and MVP documentation on 16 November 2026. This source checkpoint does not deploy the application or change the existing compatibility deployment.
 
 ## External inputs needed during implementation
 
@@ -51,3 +55,17 @@ See [planning review](docs/PLAN-REVIEW.md). Local document links and basic Graph
 2026-09-26 / M0 / commit `759ffff` plus local runtime state / measured 16 GiB Mac memory before and during simultaneous Qwen and EmbeddingGemma residency / both models ran with 100% GPU assignment; free memory changed from 57% to 26%; zero throttled pages; both requests passed / sustained stress testing not performed / `docs/COMPATIBILITY.md`, `docs/LEARNING-JOURNAL.md` / models unloaded; verify Neon and Cloudflare.
 
 2026-09-27 / M0 / commit `12fa624` plus Cloudflare compatibility working tree / connected to Neon Free through the pooled endpoint with explicit TLS verification; exercised PostgreSQL 18.6, pgvector 0.8.6, temporary `vector(768)` storage and a real Drizzle query; called Cloudflare Workers AI Free for schema-shaped classification, native tool selection and two hosted embeddings; reran the full suite explicitly through fnm on Node 24.21.0 / all frozen M0 checks passed; two owner-run hosted sequences measured 2,336.60 ms and 2,958.68 ms; production dependency audit reported zero vulnerabilities / initial Cloudflare tool output was truncated at 160 tokens and correctly rejected; 512 tokens produced complete native calls; hosted timing is not a benchmark / `scripts/check-neon-runtime.mjs`, `scripts/check-cloudflare-ai.mjs`, `docs/COMPATIBILITY.md`, `docs/LEARNING-JOURNAL.md` / close M0 and begin M1 foundation and authentication.
+
+2026-10-29 / M1 / guided implementation started / created client, server, shared and test directories following the frozen architecture / directory creation passed / application code, dependency installation and M1 acceptance tests not started / `src/`, `tests/` / owner pastes code in small explained steps. Empty directories become tracked when their first files are added.
+
+2026-10-29 / M1 / owner-reported checks / frontend build, backend typecheck, direct GraphQL and React/Apollo session query passed; npm audit reported zero vulnerabilities after Yoga 5.24.6 update / authentication and database schema not implemented / owner approved Neon development in place of required Docker Compose; recorded in docs/09-DECISIONS.md / configure separate development database and direct migration credentials.
+
+
+2026-11-15 / M1 status correction / inspected existing client, Yoga/auth/password services, DB files and check-auth script / source confirms session implementation; owner previously reported repeated migrations/seed and successful anonymous/rejected-login/both-role/session/logout/old-cookie checks / live auth not rerun in this documentation turn; hosted auth and ticket/RAG workflows remain unimplemented / src/, scripts/check-auth.mjs / build login/logout UI.
+
+2026-11-15 / planning revision / owner requested MVP-first development / updated scope, milestone order, guide, handoff and detailed-spec applicability notes; retained existing work / no app code, dependencies, database or deployment changes / docs/00-SCOPE.md, docs/07-IMPLEMENTATION.md, docs/09-DECISIONS.md / login screen first; defer expanded features.
+
+2026-11-15 / documentation verification / checked 48 local Markdown links in changed documents and ran git diff --check / all links resolved; whitespace check passed / runtime/provider checks not rerun for this docs-only revision / next: owner-pasted login/logout UI.
+
+
+2026-11-16 / source checkpoint and project README / preserved the previous README verbatim as PROJECT-HANDOFF.md; wrote user-facing setup, component/status documentation and a Mermaid architecture diagram; added placeholder-only .env.example / Node 24.21.0 server typecheck, frontend TypeScript/build, backend compatibility and tokenizer round trip passed; 56 local documentation links resolved; git diff --check passed; secret-file exclusions verified / live database/auth/provider checks not rerun; existing owner-reported auth evidence retained / README.md, PROJECT-HANDOFF.md, .env.example / commit and push current source checkpoint; next development step remains login/logout UI.

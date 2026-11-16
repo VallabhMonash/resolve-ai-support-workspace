@@ -9,16 +9,45 @@
   },
   "packageManager": "npm@11.19.0",
   "dependencies": {
+    "@apollo/client": "4.3.5",
     "@huggingface/tokenizers": "0.2.0",
     "drizzle-orm": "0.45.3",
     "graphql": "17.0.2",
-    "graphql-yoga": "5.24.1",
-    "pg": "8.23.0"
+    "graphql-yoga": "5.24.6",
+    "pg": "8.23.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rxjs": "7.8.2"
   },
   "scripts": {
     "compat:tokenizer": "node scripts/check-tokenizer.mjs",
     "compat:backend": "node scripts/check-backend-runtime.mjs",
     "compat:neon": "node --env-file=.env.local scripts/check-neon-runtime.mjs",
-    "compat:cloudflare": "node --env-file=.env.local scripts/check-cloudflare-ai.mjs"
+    "compat:cloudflare": "node --env-file=.env.local scripts/check-cloudflare-ai.mjs",
+    "dev:client": "vite",
+    "build:client": "tsc --project tsconfig.client.json && vite build",
+    "typecheck:client": "tsc --project tsconfig.client.json",
+    "dev:server": "node --env-file=.env.local --import tsx --watch src/server/local.ts",
+    "typecheck:server": "tsc --project tsconfig.server.json",
+    "db:generate": "drizzle-kit generate --config=drizzle.config.ts",
+    "db:migrate": "node --env-file=.env.local --import tsx src/server/db/migrate.ts",
+    "db:seed": "node --env-file=.env.local --import tsx src/server/db/seed.ts",
+    "check:auth": "node --env-file=.env.local scripts/check-auth.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "8.3.5"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
   }
 }

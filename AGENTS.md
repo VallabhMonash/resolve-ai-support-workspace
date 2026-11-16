@@ -3,7 +3,8 @@
 This project is Resolve. Follow README.md and docs/00-SCOPE.md. These documents implement the user's agreed scope, not a suggestion to expand it.
 
 - Keep required resource spending at zero. Never activate a paid plan, trial-dependent service, paid API or paid overage. Do not treat a quota failure as permission to upgrade.
-- Build the agreed React/TypeScript, Node.js/GraphQL, PostgreSQL, RAG, structured-output, tool-calling and Jenkins work. Do not substitute a static/mock-only product.
+- Follow the owner-approved MVP revision in docs/00-SCOPE.md and docs/07-IMPLEMENTATION.md (15 November 2026). Keep React/TypeScript, Node/GraphQL, PostgreSQL, real RAG, structured output and native tool calling. Jenkins and the marked expanded features are deferred; do not substitute a static/mock-only product.
+- The owner pastes application code file by file. Provide practical batches and plain-language explanations; do not edit application code directly unless asked. Documentation maintenance and read-only checks are authorised.
 - Use docs/07-IMPLEMENTATION.md in order; record evidence in STATUS.md. M0 validates deployment/model assumptions early.
 - Default to routine implementation decisions without repeatedly seeking approval. New features or unavoidable changes to the frozen constraints need an explicit decision.
 - Keep domain services independent of Vercel and AI providers. Provider API differences belong in adapters.

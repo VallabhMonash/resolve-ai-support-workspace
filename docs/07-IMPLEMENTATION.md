@@ -1,91 +1,81 @@
-# Implementation milestones
+# Implementation milestones — MVP first
 
-Work sequentially. Each milestone ends with runnable evidence, a STATUS.md update and a short explanation. The implementing agent should continue authorised work without asking for approval for every routine step.
+Revised 15 November 2026. Follow [the MVP scope](00-SCOPE.md). Build a working slice, check it, explain it, then move on. The owner pastes application code file by file in practical batches; the assistant may maintain documentation and run authorised checks. Do not write application code directly unless the owner changes that instruction.
 
-## M0 — verify the constraints first
+## M0 — compatibility (complete)
 
-Deliver docs/COMPATIBILITY.md with exact dependency/runtime versions, account plan checks, model tests and timings.
-- Inspect repository and preserve existing changes. Pin supported Node LTS (24 baseline), npm and package versions.
-- Verify Vercel can run the chosen GraphQL handler, Drizzle/pg, tokenizers and CLI deployment method inside Hobby limits. Test same-origin SPA routing with /api excluded.
-- Verify free Neon pgvector extension and pooled connection from Node when credentials are available.
-- Run local selected model: summary JSON, one native tool call, query/document embeddings (assert 768 dimensions and model preprocessing). Check Mac RAM and response times with development tools open.
-- Run the same capability tests on Cloudflare Free when credentials exist. Confirm no paid model/account dependency and hosted token limits.
-- Verify tokenizer assets can be packaged; record exact generation/embedding profile.
-Pass: local capabilities demonstrated; externally dependent checks either passed with evidence or clearly pending. Do not claim hosted readiness until they pass. Missing credentials do not prevent M1–M5 local work.
-No public production app, extra feature, or paid service needed.
+Keep the original scripts, measured results and learning journal. They proved local/hosted capabilities; they are not the finished application. Recheck changing provider conditions before relying on them for deployment.
 
-## M1 — foundation, schema and sessions
+## M1 — use the login we already built (in progress)
 
-Create Vite React client, Node GraphQL Yoga local/Vercel entrypoints, strict TS, npm scripts, codegen, Docker Compose pgvector DB, Drizzle schema/migrations and .env.example.
-Implement session login/logout, manager/agent roles, scoped repository context, origin/CSRF checks, demo creation/caps/cleanup and seed CLI.
-Pass: clean checkout installation/build; migrations and seed repeat without duplicates; authentication and two-workspace negative tests; production config rejects mock AI and benchmark mode.
-Learning: explain browser → GraphQL → service → SQL and why session scope is server-derived.
+Already present: React/Apollo client, local Node/Yoga backend, three authentication tables, migrations/seed, password hashing, sessions, logout and an authentication check script.
 
-## M2 — ticket workspace
+Next: build the login form and signed-in view/logout; show loading and invalid-login messages; clear/refetch Apollo session data on account changes. Keep the server local-only for this checkpoint. Add a placeholder-only .env.example and concise setup commands. Use existing styles and simple React forms.
 
-Build landing/login, inbox, filters/cursors, create ticket, detail, comments/replies, assignments/status/category/priority and activity. Implement version conflicts and request-scoped DataLoaders.
-Pass: required ticket workflows work on desktop/mobile; Playwright covers success/empty/error/conflict states; no cross-workspace nested-query leaks.
-Learning: owner adds one filter using the documented pattern and explains its GraphQL input/SQL query.
+Pass: typechecks/build pass; both accounts can sign in through the browser, reload with a session, and sign out; old cookies fail after logout; invalid login and invalid Origin/CSRF are rejected. Repeated migrations/seeding preserve accounts. Record a focused browser check; do not block on a large browser suite or anonymous demos.
 
-## M3 — knowledge base and retrieval
+Explain: password hash protects the stored password; session cookie is the browser's temporary pass; server checks the pass on each request. Preserve this code rather than replacing authentication.
 
-Build article reader/editor/version/archive UI; implement bounded resumable indexing, exact vector retrieval and full-text baseline. Create 30 synthetic articles and 40 development cases; no held-out tuning.
-Pass: changed/archived versions excluded, partial indexes never queried, batch retry is idempotent, two profiles never mix, source provenance intact.
-Learning: owner chunks/indexes a new short article and explains why re-embedding is required after a profile change.
+## M2 — usable tickets
 
-## M4 — complete AI workflow
+Build inbox/detail/create views, text search and status filter, bounded cursor pagination, assignments, status/category/priority changes, notes and saved replies. Seed 20 synthetic tickets. Version checks reject stale edits. No separate activity feed or analytics page.
 
-Implement adapters, summary/classification, RAG draft + citations, single tool workflow, quota/lease/idempotency, stale-draft handling, feedback and insights.
-Pass: actual local LLM completes all three user AI actions; schema/citation/tool restrictions pass deterministic tests; provider failures/quota leave ticket functions usable. Hosted equivalents pass before M6 completion.
-Learning: owner changes one prompt, inspects retrieved context, adds a failure example and explains the full native tool-call round trip.
+Before adding operations, narrow the expanded GraphQL contract to the MVP as needed, update client/server types together, and avoid no-op resolvers. Handwritten typed operations are acceptable initially; code generation is optional until it removes real duplication. Enforce signed-in/workspace checks in every new resolver/service and test them with two workspaces in an explicitly isolated test target.
 
-## M5 — evaluation, performance and robustness
+Pass: create → find → open → update → comment/reply → resolve works; stale edits and cross-workspace IDs are rejected. Both roles can use tickets. Run one focused browser flow and inspect a narrow screen/keyboard interaction.
 
-Prepare/review 100 held-out cases; create CLI runner and result manifests, run local baselines/comparisons, manual answer review, three repetitions, load tests and one measured data-access optimisation. Run browser/accessibility checks and fix material failures.
-Pass: raw/summary reports reproducible; denominators/failures visible; local vs hosted vs mock labelled; no numbers presented as real customer impact. Report unresolved quality targets honestly.
-Learning: owner reproduces one metric and explains the baseline and denominator.
+Explain: a React button becomes a GraphQL mutation, a checked database write and refreshed screen.
 
-## M6 — complete public free demonstration
+## M3 — small searchable help library
 
-Finish any M0 external checks. Configure preview/production Vercel + Neon + Cloudflare, seed/index per environment, live model checks, secure manager login and anonymous isolated demo, storage/usage checks. Publish sanitised /evaluation report.
-Pass: open public URL in a fresh browser with laptop Ollama stopped; demo ticket CRUD, cited RAG and actual tool call work; all cloud components on free plans; secrets absent from bundles; cold/warm latency recorded. Complete hosted evaluation over quotas, or mark still pending for M8.
-Learning: explain which code is unchanged between local and hosted and which provider behaviour differs.
+Seed 10 concise articles and add list/reader screens. Maintain articles in versioned fixtures; edits/reindexing use owner commands rather than a browser editor. Implement chunking, embeddings, stored source text/version/profile and exact vector retrieval. Use 10 separate development questions for prompt/retrieval tuning.
 
-## M7 — Jenkins
+Index bounded batches, safely retry unfinished work and expose only fully indexed current versions. Preserve historical sources used by saved drafts. Keep the two embedding profiles separate. Do not add background services or an indexing dashboard.
 
-Implement docs/06-DELIVERY.md pipeline on local Jenkins, tests/artifacts, polling, credentials, test-gated Vercel preview/main release, rollback rehearsal. Disable duplicate Git deployment.
-Pass: successful pipeline recorded; intentional failing test blocks deployment and production SHA stays unchanged; rollback tested; laptop-off behaviour documented. Capture at least five pipeline runs for timing.
-Learning: owner diagnoses and fixes a deliberate failing test through Jenkins logs.
+Pass: real queries retrieve stored passages; reruns do not duplicate chunks; changed or partially indexed articles and wrong-profile vectors cannot enter retrieval. Owner changes/indexes one article and explains the result.
 
-## M8 — portfolio handoff
+## M4 — real AI in the ticket page
 
-Complete outstanding real-model test/review checks, refresh screenshots and public report, reproduce key benchmark commands, create demo walkthrough, architecture explanation, learning journal and 3–4 measured resume bullets explicitly naming LLM/RAG where supported.
-Pass: all required features trace to tests/evidence; no unlabelled placeholders in the public report; limitations stated; owner can explain prompts/retrieval/embeddings/tool execution and CI. No fabricated claims. Owner review items stay pending until actually reviewed.
+Implement the shared local/hosted adapters and three actions: summary/classification, RAG draft with citations, and one native similar-ticket tool round trip. Human review remains required before saving changes. Store run results/citations and timings; no feedback or insights screen.
 
-## Standard commands to implement
+Build bounded calls, timeout/error handling, input/output validation and duplicate-request protection alongside these actions. Add persistent hosted usage/concurrency controls before hosted inference is reachable. Never hold database transactions open while awaiting a model. Preserve existing numerical/token limits where relevant.
 
-npm run dev — local client/API; npm run build — client and API build validation.
-npm run lint; npm run typecheck; npm run codegen; npm run codegen:check.
-npm run db:migrate; npm run db:seed; npm run db:cleanup — explicit target-safe operations.
-npm run test:unit; npm run test:integration; npm run test:e2e.
-npm run ai:check -- --provider <profile> — real capability checks.
-npm run kb:index -- --target <local|preview|production> — bounded resumable ingestion.
-npm run eval:run -- --profile <profile> --split <dev|test> — real evaluations with explicit dataset/run manifest.
-npm run eval:report -- --run <id>; npm run bench:api; npm run bench:web.
-npm run verify — lint, types, codegen, deterministic tests and build; no paid/live AI calls.
-npm run deploy:preview; npm run deploy:production — wrappers used by Jenkins with target checks.
+Pass: actual local models complete all three actions; source labels resolve to retrieved passages; tool name/args/scope are enforced; missing evidence, malformed output, timeout and quota failure are handled honestly; non-AI ticket work still functions. Hosted equivalents must pass in M6.
 
-Commands are specified interfaces to build, not commands that already exist.
+Learning: trace one RAG answer and one native tool round trip. Owner makes one small prompt change and records the observation; no invented exercise completion.
 
-## Traceability
+## M5 — small, honest measurements
 
-F01 → M1 auth/isolation tests.
-F02–F04 → M2 integration/browser tests.
-F05 → M3 version/indexing tests.
-F06–F08 → M4 real capability tests + M5 evaluation.
-F09 → M4 DB-derived insights + M5 published report.
-F10 → M1–M5 test suites.
-F11 → M6 laptop-off live demo.
-F12 → M7 failed-gate and rollback evidence.
-F13 → M8 reproducible report and owner walkthrough.
+Use 20 held-out synthetic cases (5 per category), separate from the 10 development questions: 16 with labelled supporting articles and 4 with no supporting article. Owner reviews labels; unreviewed results remain provisional. Run one complete local evaluation initially, storing corpus/prompt/profile versions, raw outcomes, timings and failures.
 
+Report category accuracy out of 20, retrieval Hit@5 out of 16, answer/abstention outcomes and manual source-support review with explicit denominators. Add 5 dedicated similar-ticket tool cases, recording complete request → execution → response outcomes. Record per-action latency as small-sample measurements, not a throughput benchmark. No minimum score is invented; investigate failures and disclose remaining quality limits.
+
+Pass: a rerunnable command and readable report reproduce observed counts; failures are included; deterministic tests cover access, citation validation and tool boundaries. One browser journey covers login → ticket → draft review/save; tests may use clearly labelled mocks while real-model checks stay separate.
+
+Deferred: 100-case study, three repetitions, baseline comparisons, confidence intervals, load tests, mandatory optimisation and repeated Lighthouse runs. Do not claim a before/after improvement without a real baseline.
+
+Learning: owner explains the numerator/denominator of one result and what it cannot prove.
+
+## M6 — live free MVP and short handoff
+
+Recheck free plans/models and deploy the actual app through Vercel CLI using an isolated hosted Neon target and Cloudflare. Keep development/test data separate; never reset a normal runtime DB for tests. Configure origins, Secure cookies, secrets and routing; remove the local-only guard only after hosted configuration is validated.
+
+Before public exposure: persistent login throttling, request/body/depth/list bounds and one-root-mutation enforcement, plus bounded query fan-out (cost validation or an equivalent restrictive operation policy). Keep database-backed AI quotas/concurrency limits. Check no credentials are in source/bundles/logs and hosted settings reject mock AI/localhost inference. No anonymous Enter demo endpoint.
+
+Provide seeded agent credentials privately for demonstrations; hosted reviewers share fictional state. Keep manager credentials private. Run health, login/logout, ticket workflow, live cited draft and native tool checks with the Mac/Ollama stopped. Record a few hosted action timings, labelled smoke measurements rather than a full hosted evaluation.
+
+Pass: reviewed changes build, focused checks pass, full live workflow works online on free plans, limitations and quota behaviour are visible. CLI preview verification precedes production release; no automatic destructive migration or unreviewed DB reset. Record deployed revision and restore instructions. The compatibility endpoint alone does not satisfy this phase.
+
+Handoff: short setup/demo guide, screenshots, small evaluation report and truthful resume bullets. This completes the MVP; public /evaluation and a large portfolio package are unnecessary. Keep STATUS.md and plain-language learning notes current.
+
+## Later — only after choosing to expand
+
+M7: local Jenkins automation with test-gated releases and demonstrated failure/rollback handling.
+M8: broader evaluations/benchmarks, richer portfolio reports and walkthrough.
+Other backlog: anonymous isolated demos, article editor/indexing UI, activity feed, feedback and insights, extra inbox filters. No backlog item blocks MVP completion.
+
+## Commands and checks
+
+Reuse existing npm scripts. Add scripts only with the feature that needs them: build/typecheck, target-safe seed/migrate, indexing, focused tests, small evaluation and deployment. Do not create every command from the former full plan upfront. Tests that modify/reset data require an explicit isolated target. Live AI evaluations are manual and quota-bounded, not part of every build.
+
+For each slice record files/commands, observed results, skipped checks, owner exercise status and one next action. Software checks and measured model quality are different evidence.

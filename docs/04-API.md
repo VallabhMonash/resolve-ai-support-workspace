@@ -1,5 +1,7 @@
 # GraphQL and HTTP contract
 
+> **MVP scope revision — 15 November 2026.** [The current scope](00-SCOPE.md) and [milestones](07-IMPLEMENTATION.md) take precedence over this original expanded design. The current GraphQL file is an expanded roadmap, not a requirement to implement every operation. MVP uses auth, tickets/comments/replies, article reads and the three AI actions/results. enterDemo, insights, feedback and browser article-write/index operations are deferred; indexing is an owner CLI. Narrow unused operations/required fields with matching types during guided coding; preserve implemented auth, never add fake results. No event append is required while ticket history is deferred. Handwritten typed operations may precede code generation.
+
 The schema in contracts/schema.graphql is the source of truth. Generate server resolver types and client typed operations from it. The numeric prefixes of this API file and AI file intentionally group the two contracts.
 
 ## HTTP behaviour

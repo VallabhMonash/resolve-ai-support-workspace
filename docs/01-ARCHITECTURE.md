@@ -1,5 +1,7 @@
 # Architecture and security
 
+> **MVP scope revision — 15 November 2026.** [The current scope](00-SCOPE.md) and [milestones](07-IMPLEMENTATION.md) take precedence over this original expanded design. Keep the existing core stack, session security, workspace checks, parameterised SQL and free-resource protections. The listed form/style libraries, code generation, DataLoaders and full telemetry are optional until needed. Anonymous demo infrastructure, insights and Jenkins are later work. Request limits and persistent login/AI limits remain public-deployment gates, not prerequisites to building the local login screen. See the revised milestones for timing.
+
 ## Fixed implementation choices
 
 | Layer | Choice | Reason |
@@ -12,7 +14,7 @@
 | AI | Own TypeScript services; native fetch adapters for Ollama and Cloudflare REST | Provider-neutral domain logic, visible learning |
 | Tests | Vitest, React Testing Library, Playwright, autocannon, Lighthouse CLI | Functional and performance evidence |
 | Runtime | Node.js 24 LTS baseline; exact supported versions pinned at M0 | Reproducible local and hosted builds |
-| Local infrastructure | PostgreSQL/pgvector through Docker Compose; Ollama native macOS | Keep GPU inference out of the container VM |
+| Local infrastructure | Neon Free PostgreSQL/pgvector for development; Ollama native macOS | Owner chose hosted development to reduce setup time |
 | Hosting/CI | Vercel Hobby, Neon Free, Cloudflare Free; Jenkins local at M7 | Agreed no-spend architecture |
 
 At M0 verify Node 24 support and choose compatible stable package versions once; commit a lockfile. Do not replace the stack simply because another framework is fashionable.
@@ -95,7 +97,7 @@ Hash IPs using a server secret; trust only deployment-provided forwarding metada
 
 ## Environment separation
 
-Local development and integration tests use separate local databases. Hosted preview and production use separate Neon projects so both have independent data/credentials. Evaluation runs have their own disposable local dataset. No test may infer permission to reset production from a database URL alone.
+Development uses a dedicated Neon Free project. Preview and production use separate Neon projects with independent data/credentials. Integration tests use an explicitly configured isolated test database or branch; resets must never target development, preview or production data. Evaluation/load fixtures use a dedicated isolated target and must fit free quotas; do not run large fixtures against the public demo. Docker Compose is optional, not a prerequisite. No test may infer permission to reset production from a database URL alone.
 
 Default AI_PROVIDER=ollama locally, cloudflare on hosted builds; mock is test-only. Production startup rejects mock and localhost model URLs. No silent cross-provider fallback. An unavailable model produces an honest unavailable state.
 
