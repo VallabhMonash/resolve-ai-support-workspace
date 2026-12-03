@@ -11,9 +11,11 @@ The application is under development. The following foundation is implemented:
 - React frontend connected to a local GraphQL API through Apollo Client.
 - Neon PostgreSQL tables for workspaces, users and sessions, with Drizzle migrations and repeatable account seeding.
 - Manager/agent login and logout through the API, password hashing, expiring cookie sessions and request verification.
-- A frontend session-status view. The login form is the next step.
+- Sign-in and sign-out in the browser.
+- Ticket inbox with search, status filtering and pagination. Create and edit tickets, assign them, and save internal notes and replies.
+- Sample ticket seeding, version checks for simultaneous edits, and verified workspace isolation.
 
-Separate compatibility scripts have tested local/hosted structured classification, native tool-call requests, embeddings, tokenization and database vector storage. **Ticket screens, document indexing, integrated RAG and application tool execution are still planned.**
+Separate compatibility scripts have tested local/hosted structured classification, native tool-call requests, embeddings, tokenization and database vector storage. **Document indexing, integrated RAG and application tool execution are still planned.**
 
 The existing Vercel deployment serves a compatibility page and GraphQL probe. It does not yet host the application or its authentication backend. See [STATUS.md](STATUS.md) for detailed progress.
 
@@ -122,7 +124,7 @@ In a second terminal:
 npm run dev:client
 ```
 
-Open **http://127.0.0.1:5173/**. The current page displays session status. The API runs at **http://127.0.0.1:4000/api/graphql**; Vite forwards frontend `/api` requests to it.
+Open **http://127.0.0.1:5173/**. Sign in with either seeded account to open the ticket inbox. The API runs at **http://127.0.0.1:4000/api/graphql**; Vite forwards frontend `/api` requests to it.
 
 Use `127.0.0.1` consistently because the current Origin check expects that exact address. The application API currently accepts only the local configuration.
 
@@ -180,7 +182,7 @@ Local EmbeddingGemma and hosted BGE Base both return 768-dimensional vectors. Th
 | `npm run build:client` | Check and build the frontend |
 | `npm run db:generate -- --name=<change>` | Generate SQL after a schema change |
 | `npm run db:migrate -- --target=development` | Apply migrations to the approved development database |
-| `npm run db:seed -- --target=development` | Seed development accounts without overwriting existing ones |
+| `npm run db:seed -- --target=development` | Seed development accounts and 20 sample tickets without overwriting existing records |
 | `npm run check:auth` | Exercise authentication against the running local API |
 | `npm run compat:backend` | Check GraphQL execution and Drizzle SQL generation without connecting to a database |
 | `npm run compat:tokenizer` | Check bundled tokenizer loading and encode/decode round trip |
@@ -204,7 +206,7 @@ compat/vercel-static/   Existing hosted compatibility page
 docs/                   Scope, architecture, learning notes and evidence
 ```
 
-The GraphQL contract contains planned operations beyond the currently implemented `me`, `login` and `logout` resolvers.
+The implemented GraphQL operations cover authentication, tickets, assignments, notes and replies. The contract also describes planned knowledge-base and AI operations.
 
 ## Hosting and cost
 

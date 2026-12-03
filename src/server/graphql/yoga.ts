@@ -3,6 +3,17 @@ import { GraphQLScalarType, Kind } from "graphql";
 import { createSchema, createYoga } from "graphql-yoga";
 
 import {
+  createTicket,
+  getTicket,
+  listTickets,
+  ticketUser,
+  listTicketComments,
+  saveComment,
+  listAssignees,
+  updateTicket,
+} from "../services/tickets.js";
+
+import {
   authError,
   checkCsrf,
   login,
@@ -58,6 +69,18 @@ const schema = createSchema({
     Query: {
       me: (_parent: unknown, _args: unknown, context: AuthContext) =>
         context.session,
+      tickets: (
+        _parent: unknown,
+        args: Parameters<typeof listTickets>[0],
+        context: AuthContext,
+      ) => listTickets(args, context),
+      ticket: (
+        _parent: unknown,
+        args: { id: string },
+        context: AuthContext,
+      ) => getTicket(args.id, context),
+      assignees: (_parent: unknown, _args: unknown, context: AuthContext) =>
+        listAssignees(context),
     },
     Mutation: {
       login: (
@@ -71,6 +94,44 @@ const schema = createSchema({
         _args: unknown,
         context: AuthContext,
       ) => logout(context),
+
+      createTicket: (
+        _parent: unknown,
+        args: { input: Parameters<typeof createTicket>[0] },
+        context: AuthContext,
+      ) => createTicket(args.input, context),
+
+      updateTicket: (
+        _parent: unknown,
+        args: { input: Parameters<typeof updateTicket>[0] },
+        context: AuthContext,
+      ) => updateTicket(args.input, context),
+
+      addNote: (
+        _parent: unknown,
+        args: { input: Parameters<typeof saveComment>[0] },
+        context: AuthContext,
+      ) => saveComment(args.input, "INTERNAL_NOTE", context),
+
+      saveReply: (
+        _parent: unknown,
+        args: { input: Parameters<typeof saveComment>[0] },
+        context: AuthContext,
+      ) => saveComment(args.input, "REPLY", context),
+    },
+    Ticket: {
+      createdBy: (ticket: { workspaceId: string; createdBy: string }) =>
+        ticketUser(ticket.workspaceId, ticket.createdBy),
+
+      assignee: (ticket: { workspaceId: string; assigneeId: string | null }) =>
+        ticketUser(ticket.workspaceId, ticket.assigneeId),
+
+      comments: listTicketComments,
+    },
+
+    Comment: {
+      author: (comment: { workspaceId: string; authorId: string }) =>
+        ticketUser(comment.workspaceId, comment.authorId),
     },
   },
 });

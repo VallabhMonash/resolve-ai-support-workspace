@@ -2,7 +2,7 @@
 
 ## Current state
 
-M0 is complete. M1 has a React/TypeScript client connected through Apollo to a local Node/Yoga API, Neon authentication tables, repeatable migrations/seeding, hashed passwords, cookie sessions and logout invalidation. The owner reported the auth check passing for both roles. The client currently displays session status; it has no login form yet. Ticket workflows and integrated AI/RAG are not implemented. The Vercel deployment is still a compatibility probe, not the application.
+M0 is complete. The local React app has a working sign-in and sign-out screen backed by GraphQL and Neon PostgreSQL sessions. The owner confirmed that tickets can be created, listed, opened and updated in the local app. Status updates use a version check to reject stale edits. Integrated AI and RAG are planned. The Vercel deployment still serves the compatibility probe.
 
 On 15 November 2026 the owner approved [a smaller MVP](docs/00-SCOPE.md). Existing work is retained. Anonymous demos, article editing UI, activity/insights/feedback screens, large benchmarks and Jenkins are deferred. Application code remains owner-pasted; documentation can be maintained by the assistant.
 
@@ -11,8 +11,8 @@ On 15 November 2026 the owner approved [a smaller MVP](docs/00-SCOPE.md). Existi
 | Milestone | State | Evidence |
 |---|---|---|
 | M0 — compatibility and free-resource checks | Complete | [Compatibility evidence](docs/COMPATIBILITY.md) and [learning journal](docs/LEARNING-JOURNAL.md); all frozen local, packaging, free-hosting and provider checks passed |
-| M1 — foundation and authentication | In progress | Local backend and DB auth implemented; owner-reported auth checks pass; login/logout UI next |
-| M2 — ticket workspace | Not started | Revised MVP scope |
+| M1 — foundation and authentication | In progress | Login/logout UI implemented and working locally; full M1 acceptance checklist has not been recorded |
+| M2 — ticket workspace | Complete | Owner verified the browser workflow and sample seed. The two-workspace GraphQL check passed on an isolated Neon branch. |
 | M3 — seeded knowledge base and embeddings | Not started | Owner CLI indexing, reader UI |
 | M4 — LLM features, RAG and tool calling | Not started | M0 provider experiments only |
 | M5 — small evaluation | Not started | 20 held-out cases + 5 tool cases planned, not measured |
@@ -22,7 +22,7 @@ On 15 November 2026 the owner approved [a smaller MVP](docs/00-SCOPE.md). Existi
 
 ## Next action
 
-Give the owner the React login/logout UI files to paste, using the existing GraphQL login/logout/me operations. Check successful login, invalid credentials, reload and logout through the browser. Keep the API local-only at this checkpoint. Then build tickets, adding relevant access checks with each operation. See [revised milestones](docs/07-IMPLEMENTATION.md).
+Start M3 with the help article and chunk schema for the seeded knowledge base. See [revised milestones](docs/07-IMPLEMENTATION.md).
 
 The owner authorised committing and pushing the M1 foundation and MVP documentation on 16 November 2026. This source checkpoint does not deploy the application or change the existing compatibility deployment.
 
@@ -69,3 +69,17 @@ See [planning review](docs/PLAN-REVIEW.md). Local document links and basic Graph
 
 
 2026-11-16 / source checkpoint and project README / preserved the previous README verbatim as PROJECT-HANDOFF.md; wrote user-facing setup, component/status documentation and a Mermaid architecture diagram; added placeholder-only .env.example / Node 24.21.0 server typecheck, frontend TypeScript/build, backend compatibility and tokenizer round trip passed; 56 local documentation links resolved; git diff --check passed; secret-file exclusions verified / live database/auth/provider checks not rerun; existing owner-reported auth evidence retained / README.md, PROJECT-HANDOFF.md, .env.example / commit and push current source checkpoint; next development step remains login/logout UI.
+
+M2 browser checkpoint / owner reported the local inbox flow working after the ticket migration and React wiring. Server typecheck passed per owner. A signed-out ticket list request returned UNAUTHENTICATED after the resolvers were registered. Next: open and update an individual ticket.
+
+M2 detail checkpoint / owner reported the ticket detail, status updates and two-tab stale-edit check working in the browser / next: inbox search, status filter and pagination.
+
+M2 inbox checkpoint / React inbox now sends search, status and page cursor variables to GraphQL. The owner confirmed Next and Previous work with three tickets and a temporary two-ticket page size. Next: ticket notes and saved replies.
+
+M2 conversation checkpoint / owner reported completing internal notes and saved replies. The comments migration, GraphQL operations and ticket details form are in the working tree. Next: category, priority and assignee editing.
+
+M2 edit checkpoint / server typecheck and client production build passed. A direct Yoga check confirmed all seven ticket operations reject signed-out requests. Sample ticket seeding and authenticated workspace isolation checks are pending.
+
+M2 browser acceptance / owner reported completing the sample seed and passing the full ticket workflow, manager and agent access, and narrow-window keyboard checks. Next: verify cross-workspace reads and writes are denied on an isolated test target.
+
+2026-12-04 / M2 workspace isolation / ran the real Yoga GraphQL handlers against an isolated Neon endpoint verified to differ from development. Two temporary workspaces signed in successfully. Workspace A could list and edit its own ticket. Workspace B's ticket was hidden from A, and cross-workspace update, assignment, note and reply requests were denied. Workspace B could still read its unchanged ticket and empty conversation. Temporary fixtures were removed. M2 complete; M3 knowledge base next.

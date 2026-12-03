@@ -59,3 +59,28 @@ h1 {
 .setup-card p {
   margin-bottom: 0;
 }
+
+.login-form,
+.login-form label {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.login-form {
+  gap: 1rem;
+  max-width: 340px;
+}
+
+.login-form input,
+.setup-card button {
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+}
+
+.setup-card button {
+  justify-self: start;
+}
+
+.setup-card p + button {
+  margin-top: 1rem;
+}
